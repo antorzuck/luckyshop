@@ -103,6 +103,7 @@
     .feature-card:hover .glow { opacity: 1; }
     .feature-card .icon-wrap { transition: transform 0.3s; }
     .feature-card:hover .icon-wrap { transform: scale(1.1); }
+
   </style>
 </head>
 <body class="bg-white text-gray-900 antialiased">
@@ -212,7 +213,7 @@
     <div class="max-w-7xl mx-auto px-4 flex items-center justify-between h-16">
       <div class="flex items-center gap-2 font-bold text-lg">
         <i data-lucide="globe" class="w-6 h-6 text-[#e11d5a]"></i>
-        <span class="text-gradient-hero">LuckyServiceWorld</span>
+        <span class="text-gradient-hero"></span>
       </div>
       <div class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-500">
         <a href="#hero"     class="hover:text-[#e11d5a] transition-colors">Home</a>
@@ -245,16 +246,17 @@
     <div class="max-w-7xl relative z-10 mx-auto px-4 py-20 w-full">
       <div class="grid lg:grid-cols-2 gap-12 items-center">
         <div class="space-y-8 animate-fade-up">
-          <div class="inline-flex items-center gap-2 rounded-full border border-pink-200 bg-pink-50 px-4 py-2 text-sm font-medium text-[#e11d5a]">
-            <i data-lucide="globe" class="w-4 h-4 animate-spin-slow"></i>
-            World's Biggest Online Service Platform
-          </div>
+          
 
           <h1 class="text-5xl md:text-7xl font-black leading-tight">
             <span class="text-gradient-hero">Lucky Service</span><br />
             <span class="text-gray-900">World</span>
             <span class="inline-block ml-2 animate-float">🤝</span>
           </h1>
+<div class="inline-flex items-center gap-2 rounded-full border border-pink-200 bg-pink-50 px-4 py-2 text-sm font-medium text-[#e11d5a]">
+            <i data-lucide="globe" class="w-4 h-4 animate-spin-slow"></i>
+            World's Biggest Online Service Platform
+          </div>
 
           <p class="text-lg md:text-xl text-gray-500 max-w-lg leading-relaxed">
             Hello Friends! The whole world is here. Join the biggest community for savings, services, gifts, and halal financial solutions.
@@ -567,6 +569,8 @@
     document.getElementById('countryModal').addEventListener('click', function(e) {
       if (e.target === this) closeModal();
     });
+
+
   </script>
 </body>
 </html>

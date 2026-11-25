@@ -1,0 +1,184 @@
+{# templates/transfer.html #}
+{% extends 'index.html' %}
+
+{% block body %}
+<div class="min-h-screen bg-gradient-to-br from-slate-50 to-indigo-50 px-4 py-10">
+  <div class="mx-auto w-full max-w-2xl space-y-6">
+
+    <!-- Messages -->
+    {% for message in messages %}
+      <div class="rounded-xl px-4 py-3 text-sm ring-1
+                  {% if message.tags == 'success' %}bg-green-50 text-green-700 ring-green-200{% else %}bg-red-50 text-red-700 ring-red-200{% endif %}">
+        {{ message }}
+      </div>
+    {% endfor %}
+
+    <!-- Balance card -->
+    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 p-6 text-white shadow-xl shadow-indigo-200">
+      <div class="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10"></div>
+      <div class="absolute -bottom-12 right-16 h-28 w-28 rounded-full bg-white/10"></div>
+      <p class="text-sm text-indigo-100">Available Balance</p>
+      <p class="mt-1 text-4xl font-extrabold tracking-tight">৳{{ profile.balance|floatformat:2 }}</p>
+    </div>
+
+    <!-- Transfer form -->
+    <div class="rounded-2xl bg-white p-6 shadow-xl ring-1 ring-slate-200">
+      <h2 class="text-xl font-bold text-slate-800">Send Money</h2>
+      <p class="mt-1 text-sm text-slate-500">Search by the receiver's number. Minimum ৳{{ min_transfer }}.</p>
+
+      <form method="post" class="mt-6 space-y-6" novalidate>
+        {% csrf_token %}
+
+        <!-- Receiver number -->
+        <div>
+          <label for="id_number" class="mb-1.5 block text-sm font-medium text-slate-700">Receiver Number</label>
+          <div class="relative">
+            <input type="tel" name="number" id="id_number" maxlength="11" placeholder="01XXXXXXXXX"
+                   value="{{ values.number }}" autocomplete="off"
+                   class="w-full rounded-lg border bg-slate-50 px-4 py-2.5 pr-11 text-slate-800 transition focus:bg-white focus:outline-none focus:ring-2
+                          {% if errors.number %}border-red-400 focus:ring-red-200{% else %}border-slate-300 focus:border-indigo-500 focus:ring-indigo-200{% endif %}">
+            <div id="spinner" class="pointer-events-none absolute inset-y-0 right-3 hidden items-center">
+              <div class="h-5 w-5 animate-spin rounded-full border-2 border-indigo-200 border-t-indigo-600"></div>
+            </div>
+          </div>
+          {% if errors.number %}<p class="mt-1.5 text-xs text-red-600">{{ errors.number }}</p>{% endif %}
+
+          <!-- Search result -->
+          <div id="result" class="mt-3 hidden"></div>
+        </div>
+
+        <!-- Amount -->
+        <div>
+          <label for="id_amount" class="mb-1.5 block text-sm font-medium text-slate-700">Amount</label>
+          <div class="relative">
+            <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 font-semibold text-slate-400">৳</span>
+            <input type="number" name="amount" id="id_amount" min="{{ min_transfer }}" placeholder="0"
+                   value="{{ values.amount }}"
+                   class="w-full rounded-lg border bg-slate-50 py-2.5 pl-9 pr-20 text-slate-800 transition focus:bg-white focus:outline-none focus:ring-2
+                          {% if errors.amount %}border-red-400 focus:ring-red-200{% else %}border-slate-300 focus:border-indigo-500 focus:ring-indigo-200{% endif %}">
+            <button type="button" id="max-btn" data-max="{{ profile.balance|floatformat:0 }}"
+                    class="absolute inset-y-1.5 right-1.5 rounded-md bg-indigo-100 px-3 text-xs font-semibold text-indigo-700 hover:bg-indigo-200">
+              MAX
+            </button>
+          </div>
+          {% if errors.amount %}<p class="mt-1.5 text-xs text-red-600">{{ errors.amount }}</p>{% endif %}
+
+          <div class="mt-3 flex flex-wrap gap-2">
+           {% for q in quick_amounts %}
+              <button type="button" data-amount="{{ q }}"
+                      class="quick-amt rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1 text-xs font-semibold text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700">
+                ৳{{ q }}
+              </button>
+            {% endfor %}
+          </div>
+        </div>
+
+        <button type="submit" id="submit-btn"
+                class="w-full rounded-lg bg-indigo-600 px-4 py-3 font-semibold text-white shadow-md shadow-indigo-200 transition
+                       hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-200 active:scale-[0.98]">
+          Send Money
+        </button>
+      </form>
+    </div>
+
+    <!-- History -->
+    <div class="rounded-2xl bg-white p-6 shadow-xl ring-1 ring-slate-200">
+      <h3 class="text-lg font-bold text-slate-800">Transfer History</h3>
+
+      {% if history %}
+        <ul class="mt-4 divide-y divide-slate-100">
+          {% for t in history %}
+            <li class="flex items-center justify-between gap-3 py-3.5">
+              <div class="flex items-center gap-3">
+                {% if t.sender_id == profile.id %}
+                  <div class="flex h-10 w-10 items-center justify-center rounded-full bg-red-50 text-red-500">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 19L19 5M19 5H8M19 5v11"/></svg>
+                  </div>
+                  <div>
+                    <p class="text-sm font-semibold text-slate-800">Sent to {{ t.receiver.name }}</p>
+                    <p class="text-xs text-slate-500">{{ t.receiver.number }} · {{ t.created_at|date:"d M Y, h:i A" }}</p>
+                  </div>
+                {% else %}
+                  <div class="flex h-10 w-10 items-center justify-center rounded-full bg-green-50 text-green-600">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 5L5 19M5 19h11M5 19V8"/></svg>
+                  </div>
+                  <div>
+                    <p class="text-sm font-semibold text-slate-800">Received from {{ t.sender.name }}</p>
+                    <p class="text-xs text-slate-500">{{ t.sender.number }} · {{ t.created_at|date:"d M Y, h:i A" }}</p>
+                  </div>
+                {% endif %}
+              </div>
+
+              {% if t.sender_id == profile.id %}
+                <p class="text-sm font-bold text-red-500">− ৳{{ t.amount }}</p>
+              {% else %}
+                <p class="text-sm font-bold text-green-600">+ ৳{{ t.amount }}</p>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="py-10 text-center text-sm text-slate-400">No transfers yet.</div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const numberInput = document.getElementById('id_number');
+  const amountInput = document.getElementById('id_amount');
+  const result = document.getElementById('result');
+  const spinner = document.getElementById('spinner');
+  let timer, seq = 0;
+
+  function showResult(ok, html) {
+    result.className = 'mt-3 flex items-center gap-3 rounded-xl px-4 py-3 text-sm ring-1 ' +
+      (ok ? 'bg-green-50 text-green-800 ring-green-200' : 'bg-red-50 text-red-700 ring-red-200');
+    result.innerHTML = html;
+  }
+
+  function esc(s) {
+    const d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  async function search() {
+    const n = numberInput.value.trim();
+    if (n.length !== 11) { result.className = 'hidden'; return; }
+
+    const my = ++seq;
+    spinner.classList.replace('hidden', 'flex');
+    try {
+      const res = await fetch(`{% url 'transfer-search' %}?number=${encodeURIComponent(n)}`);
+      const data = await res.json();
+      if (my !== seq) return; // ignore stale responses
+      if (data.found) {
+        showResult(true,
+          `<div class="flex h-9 w-9 items-center justify-center rounded-full bg-green-200 font-bold">${esc(data.name.charAt(0).toUpperCase())}</div>
+           <div><p class="font-semibold">${esc(data.name)}</p><p class="text-xs opacity-70">${esc(n)}</p></div>`);
+      } else {
+        showResult(false, esc(data.error || 'Not found.'));
+      }
+    } catch (e) {
+      if (my === seq) showResult(false, 'Search failed. Try again.');
+    } finally {
+      if (my === seq) spinner.classList.replace('flex', 'hidden');
+    }
+  }
+
+  numberInput.addEventListener('input', () => {
+    numberInput.value = numberInput.value.replace(/\D/g, '');
+    clearTimeout(timer);
+    timer = setTimeout(search, 300);
+  });
+
+  document.querySelectorAll('.quick-amt').forEach(b =>
+    b.addEventListener('click', () => amountInput.value = b.dataset.amount));
+  document.getElementById('max-btn').addEventListener('click', e =>
+    amountInput.value = e.target.dataset.max);
+
+  if (numberInput.value.length === 11) search();
+</script>
+{% endblock %}

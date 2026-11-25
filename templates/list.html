@@ -25,6 +25,7 @@
             <thead>
                 <tr class="bg-gray-200 text-left">
                     <th class="p-2">Serial</th>
+<th class="p-2">Name</th>
                     <th class="p-2">Number</th>
                     <th class="p-2">Package</th>
                 </tr>
@@ -33,6 +34,7 @@
                 {% for fund in funds %}
                 <tr class="border-b hover:bg-gray-50">
                     <td class="p-2 font-bold">{{ fund.serial }}</td>
+<td class="p-2 font-bold">{{ fund.profile.name }}</td>
                     <td class="p-2">{{ fund.number }}</td>
                     <td class="p-2">{{ fund.package.name }}</td>
                 </tr>

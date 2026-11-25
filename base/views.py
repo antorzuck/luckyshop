@@ -15,13 +15,18 @@ import requests
 
 import random
 import math
-from django.db.models import Sum
+from django.db.models import Sum, Q
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
 from .serializers import DriverSerializer, RideSerializer, RideCreateSerializer, EarningSerializer
-import firebase_admin
-from firebase_admin import credentials, messaging
+#import firebase_admin
+#from firebase_admin import credentials, messaging
+
+
+from django.contrib.auth import update_session_auth_hash
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import PasswordChangeForm
 
 
 #cred = credentials.Certificate("luckyshop-69-firebase-adminsdk-fbsvc-a388834f06.json")
@@ -30,15 +35,147 @@ from firebase_admin import credentials, messaging
 registration_token = "dY35qD_ujNXH4-lVP92r1d:APA91bFCjYUu7Z37GeE_3ML9xqtXXVery4hdXkndZ9wiiivCsiZW27MWkf4eUT8qyeS5bnejrm4Gzl2W6trquzOCgDSLoVhVlZX6porzXlWuYlzDgYUoVlE"
 
 
+
+
+
+
+
+
+import re
+from django.http import Http404
+
+MIN_TRANSFER = 1
+NUMBER_RE = r'01[3-9]\d{8}'
+
+QUICK_AMOUNTS = [10, 50, 100, 500, 1000]
+
+@login_required
+def transfer_search(request):
+    """Live search by number, returns the receiver's name for confirmation."""
+    number = request.GET.get('number', '').strip()
+    if not re.fullmatch(NUMBER_RE, number):
+        return JsonResponse({'found': False, 'error': 'Invalid number.'})
+
+    me = Profile.objects.filter(user=request.user).first()
+    if me and me.number == number:
+        return JsonResponse({'found': False, 'error': "You can't send to yourself."})
+
+    matches = list(Profile.objects.filter(number=number)[:2])
+    if len(matches) != 1:
+        return JsonResponse({'found': False, 'error': 'No account found with this number.'})
+
+    return JsonResponse({'found': True, 'name': matches[0].name})
+
+
+@login_required
+def transfer(request):
+    profile = Profile.objects.filter(user=request.user).first()
+    if not profile:
+        raise Http404('Profile not found')
+
+    errors = {}
+    values = {'number': '', 'amount': ''}
+
+    if request.method == 'POST':
+        number = request.POST.get('number', '').strip()
+        amount_raw = request.POST.get('amount', '').strip()
+        values = {'number': number, 'amount': amount_raw}
+
+        receiver = None
+        if not re.fullmatch(NUMBER_RE, number):
+            errors['number'] = 'Enter a valid 11-digit mobile number.'
+        elif number == profile.number:
+            errors['number'] = "You can't send money to yourself."
+        else:
+            matches = list(Profile.objects.filter(number=number)[:2])
+            if len(matches) != 1:
+                errors['number'] = 'No account found with this number.'
+            else:
+                receiver = matches[0]
+
+        amount = 0
+        try:
+            amount = int(amount_raw)
+            if amount < MIN_TRANSFER:
+                errors['amount'] = f'Minimum transfer is ৳{MIN_TRANSFER}.'
+        except ValueError:
+            errors['amount'] = 'Enter a valid amount.'
+
+        if not errors:
+            with transaction.atomic():
+                # lock both rows in a fixed order (by pk) to avoid deadlocks
+                locked = {
+                    p.pk: p
+                    for p in Profile.objects.select_for_update()
+                    .filter(pk__in=[profile.pk, receiver.pk]).order_by('pk')
+                }
+                s, r = locked[profile.pk], locked[receiver.pk]
+
+                if s.balance < amount:
+                    errors['amount'] = 'Insufficient balance.'
+                else:
+                    s.balance -= amount
+                    r.balance += amount
+                    s.save(update_fields=['balance'])
+                    r.save(update_fields=['balance'])
+
+                    BalanceTransfer.objects.create(sender=s, receiver=r, amount=amount)
+                    messages.success(request, f'৳{amount} sent to {r.name} successfully.')
+                    return redirect('transfer')
+
+            profile.refresh_from_db()
+
+    history = (
+        BalanceTransfer.objects
+        .filter(Q(sender=profile) | Q(receiver=profile))
+        .select_related('sender', 'receiver')
+        .order_by('-created_at')[:50]  # change if BaseModel uses a different field
+    )
+
+    return render(request, 'transfer.html', {
+        'profile': profile,
+        'errors': errors,
+        'values': values,
+        'min_transfer': MIN_TRANSFER,
+        'quick_amounts': QUICK_AMOUNTS,
+        'history': history,
+    })
+
+
+
+
+
+
+
+
+
+@login_required
+def change_password(request):
+    if request.method == 'POST':
+        form = PasswordChangeForm(request.user, request.POST)
+        if form.is_valid():
+            user = form.save()
+            update_session_auth_hash(request, user)  # keeps the user logged in
+            messages.success(request, 'Your password was changed successfully.')
+            return redirect('change-password')
+        messages.error(request, 'Please fix the errors below.')
+    else:
+        form = PasswordChangeForm(request.user)
+
+    return render(request, 'change_password.html', {'form': form})
+
+
+
+
 def push_noti():
-    message = messaging.Message(
+    """message = messaging.Message(
         notification=messaging.Notification(
             title="LuckyGO",
             body="A ride request has been crated. If you are a driver check it now."
         ),
         token=registration_token,
     )
-    response = messaging.send(message)
+    response = messaging.send(message)"""
     print("Successfully sent message:", response)
 
 
@@ -271,7 +408,7 @@ def pending_rides_for_driver(request):
 
 
 
-
+@login_required
 def recycle(request):
 
     user = request.user
@@ -660,7 +797,8 @@ def create_lottery(request):
             "msg" : "You are not authenticated."
         })
     phone = request.GET.get('phone')
-    
+    name = request.GET.get('namex')
+    print("NAMEEEE", name)
 
     if not phone:
         return render(request, 'lottery.html')
@@ -670,9 +808,9 @@ def create_lottery(request):
     except:
         agent = Profile.objects.get(user=request.user)
         user = User.objects.create_user(username=phone, password=phone)
-        profile = Profile.objects.create(user=user, number=phone, is_verified=True)
+        profile = Profile.objects.create(user=user, number=phone, name=name, is_verified=True)
     
-    quantity = int(request.GET.get('quantity'))
+    quantity = 1 #int(request.GET.get('quantity'))
 
 
 
@@ -680,7 +818,7 @@ def create_lottery(request):
     for i in range(quantity):
         LuckyFund.objects.create(
         number=phone,
-        package = LuckyPackage.objects.get(id=1),
+        package = LuckyPackage.objects.all().order_by('-id').first(),
         profile = profile,
         agent= Profile.objects.get(user=request.user)
     )
@@ -739,86 +877,89 @@ def get_lucky_fund_report(request):
 
 
 
+import re
+from django.db import transaction
+from django.http import Http404
 
-
-
-
+MIN_WITHDRAW = 100  # change as needed
+METHODS = ['bKash', 'Nagad', 'Rocket']
 
 
 @login_required
-def withdraw_search(request):
-    profile = None
-    profit = None
+def withdraw(request):
+    profile = Profile.objects.filter(user=request.user).first()
+    if not profile:
+        raise Http404('Profile not found')
 
-    if not (request.user.is_superuser or hasattr(request.user, 'profile') and request.user.profile.is_agent):
-        messages.error(request, 'Unauthorized')
-        return redirect('/')
+    errors = {}
+    values = {'method': METHODS[0], 'number': profile.number, 'amount': ''}
 
     if request.method == 'POST':
-        number = request.POST.get('number')
+        method = request.POST.get('method', '').strip()
+        number = request.POST.get('number', '').strip()
+        amount_raw = request.POST.get('amount', '').strip()
+        values = {'method': method, 'number': number, 'amount': amount_raw}
+
+        # validate
+        if method not in METHODS:
+            errors['method'] = 'Select a valid payment method.'
+
+        if not re.fullmatch(r'01[3-9]\d{8}', number):
+            errors['number'] = 'Enter a valid 11-digit mobile number.'
+
+        amount = 0
         try:
-            profile = Profile.objects.get(number=number)
-            profit = LuckyProfit.objects.get(number=number)
-        except Profile.DoesNotExist:
-            messages.error(request, 'Profile not found')
-        except LuckyProfit.DoesNotExist:
-            messages.error(request, 'Balance record not found')
+            amount = int(amount_raw)
+            if amount < MIN_WITHDRAW:
+                errors['amount'] = f'Minimum withdraw is ৳{MIN_WITHDRAW}.'
+        except ValueError:
+            errors['amount'] = 'Enter a valid amount.'
 
-    return render(request, 'withdraw/search.html', {
+        if not errors:
+            with transaction.atomic():
+                # lock the row so double-clicks / parallel requests can't overdraw
+                locked = Profile.objects.select_for_update().get(pk=profile.pk)
+
+                if locked.balance < amount:
+                    errors['amount'] = 'Insufficient balance.'
+                else:
+                    locked.balance -= amount
+                    locked.save(update_fields=['balance'])
+
+                    Withdraw.objects.create(
+                        profile=locked,
+                        amount=amount,
+                        method=method,
+                        number=number,
+                    )
+                    messages.success(request, f'Withdraw request of ৳{amount} submitted.')
+                    return redirect('withdraw')
+
+            profile.refresh_from_db()
+
+    qs = Withdraw.objects.filter(profile=profile)
+    context = {
         'profile': profile,
-        'profit': profit
-    })
-
-
-@login_required
-@transaction.atomic
-def withdraw_submit(request, profile_id):
-    if request.method != 'POST':
-        return redirect('withdraw_search')
-
-    profile = get_object_or_404(Profile, id=profile_id)
-    profit = get_object_or_404(LuckyProfit, number=profile.number)
-
-    amount = int(request.POST.get('amount'))
-    method = request.POST.get('method')
-    number = request.POST.get('number')
-
-    if amount <= 0:
-        messages.error(request, 'Invalid amount')
-        return redirect('withdraw_search')
-
-    if profit.profit < amount:
-        messages.error(request, 'Insufficient balance')
-        return redirect('withdraw_search')
-
-    # create withdraw
-    Withdraw.objects.create(
-        profile=profile,
-        amount=amount,
-        method=method,
-        number=number,
-        complete=True
-    )
-
-    # cut balance
-    profit.profit -= amount
-    profit.save()
-
-    messages.success(request, 'Withdraw successful')
-    return redirect('withdraw_search')
-
-
+        'methods': METHODS,
+        'errors': errors,
+        'values': values,
+        'min_withdraw': MIN_WITHDRAW,
+        'withdraws': qs.order_by('-created_at')[:50],  # change if BaseModel uses a different field
+        'pending_total': qs.filter(complete=False).aggregate(s=Sum('amount'))['s'] or 0,
+        'paid_total': qs.filter(complete=True).aggregate(s=Sum('amount'))['s'] or 0,
+    }
+    return render(request, 'withdraw.html', context)
 
 
 
 
 import random
 
-
+@login_required
 def lottery_draw(request):
     return render(request, 'draw.html')
 
-
+@login_required
 def lottery_run(request):
     funds = LuckyFund.objects.all()
 
@@ -848,7 +989,7 @@ def lottery_winner(request):
 
 
 
-
+@login_required
 def product_create(request):
     categories = Category.objects.all()
 
@@ -890,7 +1031,7 @@ def product_create(request):
     })
 
 
-
+@login_required
 def shop_create(request):
     if request.method == "POST":
         Shop.objects.create(
@@ -915,7 +1056,7 @@ def shop_create(request):
     })
 
 
-
+@login_required
 def order_create(request):
 
     refer = request.GET.get('refer')
@@ -957,7 +1098,7 @@ def order_create(request):
         return redirect(request.META.get('HTTP_REFERER'))
 
 
-
+@login_required
 def user_orders(request):
 
     
@@ -989,7 +1130,7 @@ def work(request):
 
 
 
-
+@login_required
 def accept_order(request, id):
     order = Order.objects.get(id=id)
     order.is_complete = True

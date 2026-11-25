@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Lucky Service World - Global Platform for Savings, Services & Community</title>
+  <meta name="description" content="Join Lucky Service World - the trusted global platform connecting millions for savings, services, gifts, halal loans, and meaningful friendships." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&family=Noto+Sans+Bengali:wght@500;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <script>
+    tailwind.config = { theme: { extend: { fontFamily: {
+      sans: ['Sora', 'Noto Sans Bengali', 'sans-serif'],
+      display: ['Outfit', 'Noto Sans Bengali', 'sans-serif'] } } } }
+  </script>
+
+  <style>
+    :root { --bg:#0d0518; --card:#1a0b2e; --gold:#ffc53d; --gold2:#ff9f1c; --ruby:#ff2e63; --violet:#7c3aed; }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html, body { font-family:'Sora','Noto Sans Bengali',sans-serif; background:var(--bg); color:#f5f0ff; overflow-x:hidden; }
+    h1,h2,h3,h4 { font-family:'Outfit','Noto Sans Bengali',sans-serif; font-weight:800; letter-spacing:-0.02em; }
+    a:focus-visible, button:focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
+
+    .gold-text { background:linear-gradient(180deg,#fff3b0 0%,#ffc53d 45%,#ff9f1c 100%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+    .btn-gold { display:inline-flex; align-items:center; justify-content:center; gap:8px; background:linear-gradient(180deg,#ffe27a,#ffb300 60%,#ff9f1c); color:#2b1300; font-weight:800; padding:14px 30px; border-radius:14px; border:0; cursor:pointer; box-shadow:0 0 0 2px rgba(255,255,255,.25) inset, 0 10px 30px rgba(255,159,28,.45); position:relative; overflow:hidden; transition:transform .2s; font-family:'Outfit',sans-serif; font-size:16px; }
+    .btn-gold:hover { transform:translateY(-2px) scale(1.03); }
+    .btn-gold::after { content:""; position:absolute; top:0; left:-60%; width:40%; height:100%; background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent); transform:skewX(-20deg); animation:shine 3s infinite; }
+    .btn-ghost { display:inline-flex; align-items:center; gap:8px; padding:14px 26px; border-radius:14px; border:2px solid rgba(255,197,61,.6); color:var(--gold); font-weight:700; transition:background .2s; }
+    .btn-ghost:hover { background:rgba(255,197,61,.12); }
+    @keyframes shine { 0%,60% { left:-60%; } 100% { left:140%; } }
+
+    /* NAV */
+    nav { position:fixed; top:0; left:0; right:0; z-index:50; padding-top:env(safe-area-inset-top,0px); background:rgba(13,5,24,.72); backdrop-filter:blur(18px); border-bottom:1px solid rgba(255,197,61,.25); }
+    .nav-link { color:#d9ccf5; font-weight:500; transition:color .2s; }
+    .nav-link:hover { color:var(--gold); }
+
+    /* TICKER */
+    .ticker { background:linear-gradient(90deg,#3b0764,#7c1d6f,#3b0764); border-block:1px solid rgba(255,197,61,.4); overflow:hidden; white-space:nowrap; }
+    .ticker-track { display:inline-flex; gap:48px; padding:10px 0; animation:marquee 40s linear infinite; }
+    .ticker:hover .ticker-track { animation-play-state:paused; }
+    .ticker-track span { font-size:13px; font-weight:600; }
+    .ticker-track b { color:var(--gold); }
+    @keyframes marquee { to { transform:translateX(-50%); } }
+
+    /* HERO */
+    .hero { position:relative; overflow:hidden; background:radial-gradient(ellipse at 50% 0%,#4c1d95 0%,#1a0b2e 45%,var(--bg) 75%); }
+    .rays { position:absolute; left:50%; top:-60%; width:1400px; height:1400px; margin-left:-700px; background:repeating-conic-gradient(from 0deg,rgba(255,197,61,.10) 0 6deg,transparent 6deg 18deg); -webkit-mask-image:radial-gradient(circle,#000 10%,transparent 65%); mask-image:radial-gradient(circle,#000 10%,transparent 65%); animation:spin 90s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .coin { position:absolute; width:46px; height:46px; border-radius:50%; display:grid; place-items:center; font:800 22px 'Outfit',sans-serif; color:#7a4300; background:radial-gradient(circle at 30% 30%,#fff7c2,#ffc53d 55%,#c27800); box-shadow:0 0 0 3px #e29a00 inset, 0 10px 25px rgba(255,159,28,.5); animation:bob 4s ease-in-out infinite; }
+    @keyframes bob { 0%,100% { transform:translateY(0) rotate(-8deg); } 50% { transform:translateY(-22px) rotate(10deg); } }
+
+    /* Marquee-light banner */
+    .bulbs { position:relative; padding:14px; border-radius:28px; background:linear-gradient(135deg,#b45309,#ffc53d,#b45309); }
+    .bulbs::before, .bulbs::after { content:""; position:absolute; inset:3px; border-radius:25px; background:radial-gradient(circle,#fff 0 3px,transparent 4px) 0 0/22px 22px; animation:blink 1s steps(1) infinite; pointer-events:none; }
+    .bulbs::after { background-position:11px 11px; animation-delay:.5s; }
+    @keyframes blink { 50% { opacity:.15; } }
+    .bulbs > div { position:relative; z-index:1; border-radius:18px; background:radial-gradient(ellipse at 20% 0%,#6d28d9,#2e1065 60%,#14052b); }
+
+    .jackpot { font-family:'Outfit',sans-serif; font-weight:900; font-variant-numeric:tabular-nums; letter-spacing:.02em; text-shadow:0 0 30px rgba(255,197,61,.6); }
+
+    /* Promo banners */
+    .promo { position:relative; overflow:hidden; border-radius:22px; padding:28px; min-height:210px; border:1px solid rgba(255,255,255,.18); transition:transform .25s, box-shadow .25s; }
+    .promo:hover { transform:translateY(-6px); box-shadow:0 20px 50px rgba(124,58,237,.45); }
+    .promo .big-icon { position:absolute; right:-14px; bottom:-18px; width:130px; height:130px; opacity:.22; }
+    .p1 { background:linear-gradient(135deg,#be123c,#7c1d6f); }
+    .p2 { background:linear-gradient(135deg,#6d28d9,#1e3a8a); }
+    .p3 { background:linear-gradient(135deg,#047857,#0f3d2e); }
+    .p4 { background:linear-gradient(135deg,#b45309,#7a2e0e); }
+    .tag { display:inline-block; font-size:11px; font-weight:800; padding:4px 10px; border-radius:99px; background:var(--gold); color:#2b1300; }
+
+    /* Winners table */
+    .win-row { display:flex; align-items:center; gap:14px; padding:14px 18px; border-radius:16px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); animation:rowin .5s ease-out; }
+    @keyframes rowin { from { opacity:0; transform:translateY(-10px); } }
+    .avatar { width:42px; height:42px; border-radius:50%; display:grid; place-items:center; font-weight:800; color:#2b1300; background:linear-gradient(135deg,#ffe27a,#ff9f1c); flex-shrink:0; }
+
+    /* iOS glass notifications */
+    #toasts { position:fixed; z-index:200; left:50%; transform:translateX(-50%); top:calc(env(safe-area-inset-top,0px) + 92px); width:min(92vw,380px); display:flex; flex-direction:column; gap:10px; pointer-events:none; }
+    .ios-toast { pointer-events:auto; cursor:pointer; display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:22px; color:#fff;
+      background:linear-gradient(135deg,rgba(255,255,255,.26),rgba(255,255,255,.08));
+      -webkit-backdrop-filter:blur(26px) saturate(180%); backdrop-filter:blur(26px) saturate(180%);
+      border:1px solid rgba(255,255,255,.35); box-shadow:0 18px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.45);
+      opacity:0; transform:translateY(-130%) scale(.92); transition:transform .6s cubic-bezier(.2,1.25,.4,1), opacity .35s; }
+    .ios-toast.in { opacity:1; transform:none; }
+    .ios-toast .ico { width:40px; height:40px; border-radius:10px; display:grid; place-items:center; font:800 20px 'Outfit',sans-serif; color:#7a4300; background:radial-gradient(circle at 30% 30%,#fff7c2,#ffc53d 60%,#e08a00); flex-shrink:0; }
+    .ios-toast .meta { display:flex; justify-content:space-between; font-size:11px; font-weight:600; letter-spacing:.02em; color:rgba(255,255,255,.75); }
+    .ios-toast .msg { font-size:13.5px; line-height:1.35; margin-top:2px; }
+    .ios-toast .msg b { color:#ffe27a; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .rays, .coin, .ticker-track, .bulbs::before, .bulbs::after, .btn-gold::after { animation:none !important; }
+      .ios-toast { transition:opacity .2s; transform:none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <div class="max-w-7xl mx-auto px-6 flex items-center justify-between h-20">
+      <a href="/" class="flex items-center gap-3 font-bold text-xl">
+        <span class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#ffe27a,#ff9f1c);color:#2b1300"><i data-lucide="globe" class="w-6 h-6"></i></span>
+        <span class="gold-text font-display hidden sm:inline">Lucky Service</span>
+      </a>
+      <div class="hidden md:flex items-center gap-8 text-sm">
+        <a href="#hero" class="nav-link">Home</a>
+        <a href="#features" class="nav-link">Services</a>
+        <a href="#winners" class="nav-link">Winners</a>
+        <a href="#footer" class="nav-link">About</a>
+      </div>
+      <a href="/register" class="btn-gold hidden md:inline-flex" style="padding:10px 22px;font-size:14px">Join Community</a>
+      <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="md:hidden p-2" aria-label="Menu">
+        <i data-lucide="menu" class="w-6 h-6 text-white"></i>
+      </button>
+    </div>
+    <div id="mobile-menu" class="hidden md:hidden px-6 py-4 space-y-3" style="background:#14052b;border-top:1px solid rgba(255,197,61,.25)">
+      <a href="#hero" class="block nav-link">Home</a>
+      <a href="#features" class="block nav-link">Services</a>
+      <a href="#winners" class="block nav-link">Winners</a>
+      <a href="/register" class="btn-gold w-full">Create Account</a>
+    </div>
+  </nav>
+
+  <div id="toasts" aria-live="polite"></div>
+
+  <div class="mt-20">
+  {% block body %}
+
+    <!-- WINNER TICKER -->
+    <div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker"></div></div>
+
+    <!-- HERO -->
+    <section id="hero" class="hero">
+      <div class="rays"></div>
+      <div class="coin" style="left:6%;top:14%">৳</div>
+      <div class="coin" style="left:90%;top:10%;animation-delay:-1.5s;width:34px;height:34px;font-size:16px">৳</div>
+      <div class="coin" style="left:48%;top:3%;animation-delay:-2.5s;width:28px;height:28px;font-size:14px">৳</div>
+      <div class="coin" style="left:3%;top:72%;animation-delay:-1s;width:36px;height:36px;font-size:17px">৳</div>
+
+      <div class="relative max-w-6xl mx-auto px-6 py-16 md:py-24 text-center">
+        <span class="tag">LIVE NOW · Lucky Fund draw is open</span>
+        <h1 class="mt-6 text-5xl md:text-7xl leading-[1.05]">
+          <span class="gold-text">Your Lucky Fund</span><br />is waiting for you
+        </h1>
+        <p class="mt-6 text-lg md:text-xl text-purple-100/80 max-w-2xl mx-auto">Save, join the draw and win real taka. Create your account in a minute and see your name on the winners wall.</p>
+        <div class="mt-9 flex flex-wrap gap-4 justify-center">
+          <a href="/register" class="btn-gold">Claim your Welcome Gift</a>
+          <a href="#winners" class="btn-ghost">See today's winners</a>
+        </div>
+
+        <!-- Jackpot marquee banner -->
+        <div class="bulbs mt-14 max-w-3xl mx-auto">
+          <div class="py-8 px-6">
+            <p class="text-sm font-bold text-purple-200">Lucky Fund pool right now</p>
+            <p class="jackpot gold-text text-5xl md:text-7xl mt-2">৳ <span id="pool">0</span></p>
+            <p class="text-sm text-purple-200/80 mt-3">Grows with every member. Next winner is announced live.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROMO BANNERS -->
+    <section id="features" class="max-w-7xl mx-auto px-6 py-16">
+      <h2 class="text-3xl md:text-5xl text-center"><span class="gold-text">Pick your reward</span></h2>
+      <p class="text-center text-purple-200/70 mt-3">Four ways to make Lucky Service work for you.</p>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
+        <a href="/register" class="promo p1">
+          <span class="tag">HOT</span>
+          <h3 class="text-2xl mt-4">Daily Lucky Draw</h3>
+          <p class="text-sm text-white/80 mt-2">Join once a day. Winners are shown live across the site.</p>
+          <i data-lucide="trophy" class="big-icon"></i>
+        </a>
+        <a href="/register" class="promo p2">
+          <span class="tag">BONUS</span>
+          <h3 class="text-2xl mt-4">Refer &amp; Earn</h3>
+          <p class="text-sm text-white/80 mt-2">Invite friends and collect rewards when they join.</p>
+          <i data-lucide="users" class="big-icon"></i>
+        </a>
+        <a href="/register" class="promo p3">
+          <span class="tag">HALAL</span>
+          <h3 class="text-2xl mt-4">Halal Loans</h3>
+          <p class="text-sm text-white/80 mt-2">Interest-free support when you need it most.</p>
+          <i data-lucide="hand-coins" class="big-icon"></i>
+        </a>
+        <a href="/register" class="promo p4">
+          <span class="tag">SAFE</span>
+          <h3 class="text-2xl mt-4">Savings Plans</h3>
+          <p class="text-sm text-white/80 mt-2">Put a little aside every day and watch it grow.</p>
+          <i data-lucide="piggy-bank" class="big-icon"></i>
+        </a>
+      </div>
+    </section>
+
+    <!-- WINNERS WALL -->
+    <section id="winners" class="max-w-4xl mx-auto px-6 pb-16">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-3xl md:text-4xl gold-text">Winners wall</h2>
+        <span class="tag" style="background:var(--ruby);color:#fff">● LIVE</span>
+      </div>
+      <div id="wins" class="space-y-3"></div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="max-w-6xl mx-auto px-6 pb-16">
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="rounded-2xl p-7" style="background:var(--card);border:1px solid rgba(255,197,61,.25)">
+          <h3 class="text-xl gold-text">1. Create account</h3>
+          <p class="text-sm text-purple-200/75 mt-2">Sign up with your phone number in under a minute.</p>
+        </div>
+        <div class="rounded-2xl p-7" style="background:var(--card);border:1px solid rgba(255,197,61,.25)">
+          <h3 class="text-xl gold-text">2. Join Lucky Fund</h3>
+          <p class="text-sm text-purple-200/75 mt-2">Add to your fund and you are in the next draw.</p>
+        </div>
+        <div class="rounded-2xl p-7" style="background:var(--card);border:1px solid rgba(255,197,61,.25)">
+          <h3 class="text-xl gold-text">3. Collect your win</h3>
+          <p class="text-sm text-purple-200/75 mt-2">Winnings land in your wallet and you get a notification.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="max-w-4xl mx-auto px-6 pb-20">
+      <div class="bulbs"><div class="text-center py-12 px-6">
+        <h2 class="text-3xl md:text-5xl gold-text">Ready to feel lucky?</h2>
+        <p class="text-purple-200/80 mt-3">Your Welcome Gift is one tap away.</p>
+        <a href="/register" class="btn-gold mt-7">Create Account</a>
+      </div></div>
+    </section>
+
+  {% endblock %}
+  </div>
+
+  <!-- FOOTER -->
+  <footer id="footer" class="py-16" style="background:#08020f;color:#a99cc7;border-top:1px solid rgba(255,197,61,.25)">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="grid md:grid-cols-4 gap-12 mb-12">
+        <div>
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#ffe27a,#ff9f1c);color:#2b1300"><i data-lucide="globe" class="w-6 h-6"></i></span>
+            <span class="text-white font-bold text-lg">Lucky Service</span>
+          </div>
+          <p class="text-sm leading-relaxed">Empowering communities with trust, savings, and friendship.</p>
+        </div>
+        <div>
+          <h4 class="text-white font-bold mb-4 text-sm">Services</h4>
+          <ul class="space-y-2 text-sm">
+            <li><a href="#" class="hover:text-white">Savings Plans</a></li>
+            <li><a href="#" class="hover:text-white">Halal Loans</a></li>
+            <li><a href="#" class="hover:text-white">Rewards</a></li>
+            <li><a href="#" class="hover:text-white">Community</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-white font-bold mb-4 text-sm">Company</h4>
+          <ul class="space-y-2 text-sm">
+            <li><a href="#" class="hover:text-white">About Us</a></li>
+            <li><a href="#" class="hover:text-white">Blog</a></li>
+            <li><a href="#" class="hover:text-white">Careers</a></li>
+            <li><a href="#" class="hover:text-white">Press</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-white font-bold mb-4 text-sm">Legal</h4>
+          <ul class="space-y-2 text-sm">
+            <li><a href="#" class="hover:text-white">Privacy Policy</a></li>
+            <li><a href="#" class="hover:text-white">Terms of Service</a></li>
+            <li><a href="#" class="hover:text-white">Security</a></li>
+            <li><a href="#" class="hover:text-white">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="pt-8 flex flex-col md:flex-row justify-between items-center text-sm" style="border-top:1px solid rgba(255,255,255,.08)">
+        <p>&copy; 2026 Lucky Service World. All rights reserved.</p>
+        <div class="flex gap-6 mt-4 md:mt-0">
+          <a href="#" class="hover:text-white">Twitter</a>
+          <a href="#" class="hover:text-white">Facebook</a>
+          <a href="#" class="hover:text-white">Instagram</a>
+          <a href="#" class="hover:text-white">LinkedIn</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    lucide.createIcons();
+
+    // ---- DATA --------------------------------------------------------
+    // Demo data. Replace with real winners: make an endpoint at
+    // /api/recent-winners/ that returns [{"name":"Rahim","amount":100}, ...]
+    var DEMO = [
+      { name: "Rahim", amount: 100 }, { name: "Sumi", amount: 200 }, { name: "Karim", amount: 100 },
+      { name: "Nusrat", amount: 500 }, { name: "Jahid", amount: 100 }, { name: "Tania", amount: 1000 },
+      { name: "Shakil", amount: 100 }, { name: "Mim", amount: 200 }, { name: "Faruk", amount: 100 }, { name: "Ritu", amount: 500 }
+    ];
+    var POOL_START = 250000; // replace with the real pool value from your backend
+    var WINNERS = DEMO;
+
+    function fmt(n) { return Number(n).toLocaleString('en-US'); }
+    function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+    // ---- TICKER + WALL ----------------------------------------------
+    function buildTicker() {
+      var t = document.getElementById('ticker'); t.textContent = '';
+      for (var r = 0; r < 2; r++) WINNERS.forEach(function (w) {
+        var s = el('span'); s.appendChild(el('b', '', w.name)); s.appendChild(document.createTextNode(' just won ৳' + fmt(w.amount) + ' in Lucky Fund'));
+        t.appendChild(s);
+      });
+    }
+    function addRow(w, top) {
+      var wall = document.getElementById('wins');
+      var row = el('div', 'win-row');
+      row.appendChild(el('div', 'avatar', w.name.charAt(0).toUpperCase()));
+      var mid = el('div'); mid.style.flex = '1';
+      mid.appendChild(el('p', 'font-bold', w.name));
+      mid.appendChild(el('p', 'text-xs text-purple-200/60', 'Lucky Fund · just now'));
+      row.appendChild(mid);
+      row.appendChild(el('p', 'font-display text-xl gold-text', '+৳' + fmt(w.amount)));
+      wall.insertBefore(row, wall.firstChild);
+      while (wall.children.length > 6) wall.removeChild(wall.lastChild);
+    }
+
+    // ---- iOS GLASS NOTIFICATION -------------------------------------
+    var box = document.getElementById('toasts');
+    function toast(w) {
+      var n = el('div', 'ios-toast');
+      n.appendChild(el('div', 'ico', '৳'));
+      var body = el('div'); body.style.flex = '1'; body.style.minWidth = '0';
+      var meta = el('div', 'meta'); meta.appendChild(el('span', '', 'LUCKY FUND')); meta.appendChild(el('span', '', 'now'));
+      var msg = el('div', 'msg'); msg.appendChild(el('b', '', w.name)); msg.appendChild(document.createTextNode(' just won Lucky Fund ৳' + fmt(w.amount)));
+      body.appendChild(meta); body.appendChild(msg); n.appendChild(body);
+      box.appendChild(n);
+      while (box.children.length > 2) box.removeChild(box.firstChild);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { n.classList.add('in'); }); });
+      function close() { n.classList.remove('in'); setTimeout(function () { n.remove(); }, 600); }
+      n.addEventListener('click', close);
+      setTimeout(close, 5000);
+      addRow(w); pool(w.amount);
+    }
+
+    var idx = 0;
+    function loop() {
+      if (!document.hidden) { toast(WINNERS[idx++ % WINNERS.length]); }
+      setTimeout(loop, 6000 + Math.random() * 5000);
+    }
+
+    // ---- POOL COUNTER -----------------------------------------------
+    var poolVal = 0, poolEl = document.getElementById('pool');
+    function pool(add) {
+      var target = poolVal + add, start = poolVal, t0 = performance.now();
+      (function step(t) {
+        var p = Math.min((t - t0) / 900, 1);
+        poolVal = Math.round(start + (target - start) * p);
+        poolEl.textContent = fmt(poolVal);
+        if (p < 1) requestAnimationFrame(step);
+      })(t0);
+    }
+
+    // ---- INIT -------------------------------------------------------
+    function start() {
+      buildTicker();
+      WINNERS.slice(0, 4).reverse().forEach(addRow);
+      pool(POOL_START);
+      setTimeout(loop, 2500);
+    }
+    fetch('/api/recent-winners/').then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+      .then(function (d) { if (Array.isArray(d) && d.length) WINNERS = d; }).catch(function () {}).then(start);
+  </script>
+</body>
+</html>

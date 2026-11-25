@@ -44,11 +44,13 @@ urlpatterns = [
     path('orders/', user_orders),
     path("get-affiliate-link/<int:id>/", get_affiliate_link),
     path('recycle/', recycle),
-
+    path('change-password/', change_password, name='change-password'),
     path('lucky-fund-dashboard/', lucky_fund_dashboard, name='lucky_fund_dashboard'),
     path('lucky-fund-report/', get_lucky_fund_report, name='lucky_fund_report'),
-    path('withdraw/', withdraw_search, name='withdraw_search'),
-path('withdraw/submit/<int:profile_id>/', withdraw_submit, name='withdraw_submit'),
+   path('withdraw/', withdraw, name='withdraw'),
+
+path('transfer/', transfer, name='transfer'),
+path('transfer/search/', transfer_search, name='transfer-search'),
 path('lottery/draw/', lottery_draw, name='lottery_draw'),
 path('lottery/run/', lottery_run, name='lottery_run'),
 path('lottery/winner/', lottery_winner, name='lottery_winner'),

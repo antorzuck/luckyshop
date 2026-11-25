@@ -49,3 +49,13 @@ class RideAdmin(admin.ModelAdmin):
 @admin.register(DriverEarning)
 class DriverEarningAdmin(admin.ModelAdmin):
     list_display = ('driver', 'ride', 'amount', 'earned_at')
+
+
+# admin.py
+from django.contrib import admin
+from .models import BalanceTransfer
+
+@admin.register(BalanceTransfer)
+class BalanceTransferAdmin(admin.ModelAdmin):
+    list_display = ('sender', 'receiver', 'amount', 'created_at')
+    search_fields = ('sender__number', 'receiver__number', 'sender__name', 'receiver__name')

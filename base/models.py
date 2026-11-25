@@ -4,6 +4,7 @@ from django.contrib.auth.models import User
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 
+from django.db.models import F
 
 class BaseModel(models.Model):
     """A simple reusable base model for all apps."""
@@ -22,6 +23,8 @@ class BaseModel(models.Model):
 
 class Token(BaseModel):
     code = models.TextField()
+
+
     
 
 class Driver(models.Model):
@@ -126,24 +129,21 @@ class Profile(models.Model):
     
     def total_refer_income(self):
         tf = Referral.objects.filter(referrer=self, generation=1).count()
-        return 5 * tf
+        return 10 * tf
 
 
     def total_gen_income(self):
       
         referrals = Referral.objects.filter(referrer=self, generation__lte=25)
-        generation_counts = {i: 0 for i in range(1, 26)}
+        generation_counts = {i: 0 for i in range(1, 11)}
         
         for referral in referrals:
             generation_counts[referral.generation] += 1
         
         multipliers = {
        1: 0,
-    2: 0.20, 3: 0.20, 4: 0.20, 5: 0.20,
-    6: 0.20, 7: 0.20, 8: 0.20, 9: 0.20, 10: 0.20,
-    11: 0.20, 12: 0.20, 13: 0.20, 14: 0.20, 15: 0.20,
-    16: 0.20, 17: 0.20, 18: 0.20, 19: 0.20, 20: 0.20,
-    21: 0.20, 22: 0.20, 23: 0.20, 24: 0.20, 25: 0.20
+    2: 1, 3: 1, 4: 1, 5: 1,
+    6: 1, 7: 1, 8: 1, 9: 1, 10: 1
             }
         sums = sum(generation_counts[g] * multipliers[g] for g in generation_counts)
 
@@ -153,19 +153,15 @@ class Profile(models.Model):
         if self.balance == 0:
             return 00
         referrals = Referral.objects.filter(referrer=self, generation__lte=25)
-        generation_counts = {i: 0 for i in range(1, 26)}
+        generation_counts = {i: 0 for i in range(1, 11)}
         
         for referral in referrals:
             generation_counts[referral.generation] += 1
         
         multipliers = {
-    1: 5,
-    2: 0.20, 3: 0.20, 4: 0.20, 5: 0.20,
-    6: 0.20, 7: 0.20, 8: 0.20, 9: 0.20, 10: 0.20,
-    11: 0.20, 12: 0.20, 13: 0.20, 14: 0.20, 15: 0.20,
-    16: 0.20, 17: 0.20, 18: 0.20, 19: 0.20, 20: 0.20,
-    21: 0.20, 22: 0.20, 23: 0.20, 24: 0.20, 25: 0.20
-
+   1: 10,
+    2: 1, 3: 1, 4: 1, 5: 1,
+    6: 1, 7: 1, 8: 1, 9: 1, 10: 1
                 }
         sums = sum(generation_counts[g] * multipliers[g] for g in generation_counts)
         return sums
@@ -173,6 +169,15 @@ class Profile(models.Model):
 
 
 
+
+# models.py
+class BalanceTransfer(BaseModel):
+    sender = models.ForeignKey(Profile, related_name='sent_transfers', on_delete=models.CASCADE)
+    receiver = models.ForeignKey(Profile, related_name='received_transfers', on_delete=models.CASCADE)
+    amount = models.IntegerField()
+
+    def __str__(self):
+        return f'{self.sender} → {self.receiver}: {self.amount}'
 
 
 class Shop(BaseModel):
@@ -429,18 +434,15 @@ def create_referral(sender, instance, created, **kwargs):
         referrer_user = instance.referred_by
 
         reward = {
-   1: 5,
-    2: 0.20, 3: 0.20, 4: 0.20, 5: 0.20,
-    6: 0.20, 7: 0.20, 8: 0.20, 9: 0.20, 10: 0.20,
-    11: 0.20, 12: 0.20, 13: 0.20, 14: 0.20, 15: 0.20,
-    16: 0.20, 17: 0.20, 18: 0.20, 19: 0.20, 20: 0.20,
-    21: 0.20, 22: 0.20, 23: 0.20, 24: 0.20, 25: 0.20
+   1: 10,
+    2: 1, 3: 1, 4: 1, 5: 1,
+    6: 1, 7: 1, 8: 1, 9: 1, 10: 1
     }
         
 
         generation = 1  # Initialize generation counter
 
-        while referrer_user and generation <= 25:
+        while referrer_user and generation <= 10:
             try:
                 referrer_profile = Profile.objects.get(user=referrer_user)
             except Profile.DoesNotExist:
@@ -471,12 +473,17 @@ def create_referral(sender, instance, created, **kwargs):
 
 
 
+def recycle_shit(x):
+    print("IM Running Recycle")
+    pack = LuckyPackage.objects.all()[0]
+    print("XXXXXXXXXX")
+    v = LuckyFund.objects.create(
+            package=pack,
+            number=x.number,
+            profile = x.profile,
+            balance=pack.price)
 
 
-
-
-
-"""
 
 @receiver(post_save, sender=LuckyFund)
 def giving_reward(sender, instance, created, **kwargs):
@@ -497,20 +504,23 @@ def giving_reward(sender, instance, created, **kwargs):
             xxx.save()
 
             pro = LuckyProfit.objects.get(number=get_rwrd_id.number)
-            print("this nigga", pro)
+            Profile.objects.filter(
+    pk=fx.profile_id
+).update(
+    balance=F('balance') + instance.package.reward
+)           
             pro.invest = pro.invest + instance.package.price 
             pro.profit = pro.profit + instance.package.price
             pro.save()
             id = instance.package.id
 
-            transfer_fund(pid=id, number=get_rwrd_id.number)
-            print("fun called")
+            recycle_shit(x=fx)
+            
         except Exception as e:
-            print(e, "while rewqrd")
+            print(e, "WHILE FUND REWARD")
             if not packageSetting.objects.filter(package=instance.package).exists():
                 packageSetting.objects.create(package=instance.package)
 
-"""
 
 class FundSettings(BaseModel):
     number = models.IntegerField(default=1)
@@ -520,7 +530,7 @@ from django.db.models import Count, F
 
 
 
-
+"""
 @receiver(post_save, sender=LuckyFund)
 def giving_reward(sender, instance, created, **kwargs):
 
@@ -609,7 +619,7 @@ def giving_reward(sender, instance, created, **kwargs):
         pro.profit += instance.package.reward
         pro.save()
         
-        """
+        
 
     
         transfer_fund_auto(
@@ -620,7 +630,7 @@ def giving_reward(sender, instance, created, **kwargs):
         print(
             f"reward given to {winner_fund.number}, "
             f"funds={[f.id for f in reward_funds]}"
-        )"""
+        )
 
     except Exception as e:
         print(e, "while reward")
@@ -642,7 +652,7 @@ def transfer_fund_auto(pid, number):
 
 
 
-
+"""
 
 
 class Withdraw(BaseModel):
@@ -671,7 +681,7 @@ class Affiliate(BaseModel):
     bonus_percent = models.IntegerField(default=0)
     
 
-
+"""
 @receiver(post_save, sender=Profile)
 def create_referral(sender, instance, created, **kwargs):
     print("hmmmm")
@@ -682,7 +692,7 @@ def create_referral(sender, instance, created, **kwargs):
         print("faaaaaaaah")
         LuckyFund.objects.create(
         number=instance.number,
-        package = LuckyPackage.objects.get(id=1),
+        package = LuckyPackage.objects.all()[0],
         profile = instance)
 
         LuckyGift.objects.create(
@@ -703,3 +713,4 @@ def create_referral(sender, instance, created, **kwargs):
 
 
 
+"""
