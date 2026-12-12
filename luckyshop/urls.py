@@ -59,7 +59,15 @@ path('teams/<str:username>/', get_teams),
 path("activate/", create_payment, name="create_payment"), 
 path('lucky-gifts/', luckygifts_list, name='luckygift_list'),
 path("all-funds/", fund_overview, name="funds"),
-path('one-click/', transfer_fund)
+path('one-click/', transfer_fund),
+
+path("api/services/", ServiceListView.as_view(), name="api-services"),
+
+path("pay/<int:order_id>/", start_payment),
+path("pay/return/", payment_return, name="payment_return"),
+path("paygate/webhook/", paygate_webhook),
+path("privacy/", PrivacyPolicyView.as_view(), name="privacy"),
+path("terms/", TermsView.as_view(), name="terms"),
 
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 

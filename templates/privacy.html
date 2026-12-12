@@ -1,0 +1,113 @@
+{% extends 'landing.html' %}
+
+{% block body %}
+<div class="px-4 py-10 sm:py-16">
+  <article class="mx-auto max-w-3xl rounded-3xl bg-white text-gray-800 shadow-2xl ring-1 ring-black/5 overflow-hidden">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-indigo-900 via-purple-800 to-fuchsia-700 px-6 py-8 sm:px-10 text-white">
+      <p class="text-sm font-semibold uppercase tracking-widest text-amber-300">🍀 {{ app_name }}</p>
+      <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold">Privacy Policy</h1>
+      <p class="mt-2 text-sm text-purple-100">Last updated: {{ updated }}</p>
+    </header>
+
+    <div class="px-6 py-8 sm:px-10 text-[15px] leading-7">
+
+      <p class="mb-4">
+        This Privacy Policy explains how {{ company }} ("we", "us") handles information
+        in the {{ app_name }} mobile app (the "App"). By using the App you agree to this policy.
+      </p>
+
+      <h2 class="mt-8 mb-2 text-xl font-bold text-purple-800 border-l-4 border-amber-400 pl-3">1. About the App</h2>
+      <p class="mb-4">
+        {{ app_name }} is a single app that brings together several services. Some services
+        open pages from our website ({{ website }}) inside the App using a web view. Other
+        services are marked "Coming soon".
+      </p>
+
+      <h2 class="mt-8 mb-2 text-xl font-bold text-purple-800 border-l-4 border-amber-400 pl-3">2. Information the App itself collects</h2>
+      <p class="mb-3">
+        The App does not ask you to create an account and does not collect your name, phone
+        number, contacts, photos, microphone, camera, or precise location.
+      </p>
+      <p class="mb-4">
+        When you open the App, it requests the list of available services from our server. Like
+        any server, ours may automatically record technical data such as your IP address, device
+        type, and request time for security and troubleshooting. A copy of the service list is
+        stored on your device so the App works with a weak connection. It contains no personal data.
+      </p>
+
+      <h2 class="mt-8 mb-2 text-xl font-bold text-purple-800 border-l-4 border-amber-400 pl-3">3. Information collected through our website (web view)</h2>
+      <p class="mb-4">
+        Some services (for example, Lucky Fund) load pages from {{ website }}. If you register,
+        sign in, or submit forms on those pages, we may collect information you provide, such as
+        your name, phone number, email address, and transaction or service details. That information
+        is used to provide and secure the service, to contact you about it, and to meet legal
+        obligations. Our website may also use cookies needed to keep you signed in.
+      </p>
+
+      <h2 class="mt-8 mb-2 text-xl font-bold text-purple-800 border-l-4 border-amber-400 pl-3">4. How we use information</h2>
+      <ul class="mb-4 list-disc space-y-1 pl-6 marker:text-purple-600">
+        <li>To operate, maintain, and improve the App and our services</li>
+        <li>To keep the App and website secure and prevent fraud or abuse</li>
+        <li>To respond to your questions and support requests</li>
+        <li>To comply with applicable laws</li>
+      </ul>
+
+      <h2 class="mt-8 mb-2 text-xl font-bold text-purple-800 border-l-4 border-amber-400 pl-3">5. Sharing</h2>
+      <p class="mb-4">
+        We do not sell your personal information. We share it only with service providers who
+        help us run the services (for example hosting), when required by law, or to protect our
+        rights and users' safety. Those providers may process it only for the purposes we give them.
+      </p>
+
+      <h2 class="mt-8 mb-2 text-xl font-bold text-purple-800 border-l-4 border-amber-400 pl-3">6. Data retention and deletion</h2>
+      <p class="mb-4">
+        We keep information only as long as needed for the purposes above or as required by law.
+        You can request access, correction, or deletion of your data, including your account, by
+        emailing
+        <a href="mailto:{{ email }}" class="font-semibold text-purple-700 underline hover:text-fuchsia-600">{{ email }}</a>.
+        We will respond within a reasonable time.
+      </p>
+
+      <h2 class="mt-8 mb-2 text-xl font-bold text-purple-800 border-l-4 border-amber-400 pl-3">7. Security</h2>
+      <p class="mb-4">
+        We use reasonable technical and organizational measures, including HTTPS, to protect
+        information. No method of transmission or storage is completely secure, so we cannot
+        guarantee absolute security.
+      </p>
+
+      <h2 class="mt-8 mb-2 text-xl font-bold text-purple-800 border-l-4 border-amber-400 pl-3">8. Children</h2>
+      <p class="mb-4">
+        The App is not directed to children under 13, and we do not knowingly collect their
+        personal information. If you believe a child has given us information, contact us and we
+        will delete it.
+      </p>
+
+      <h2 class="mt-8 mb-2 text-xl font-bold text-purple-800 border-l-4 border-amber-400 pl-3">9. Third-party links and services</h2>
+      <p class="mb-4">
+        The App or website may link to third-party services. We are not responsible for their
+        privacy practices, so please read their policies.
+      </p>
+
+      <h2 class="mt-8 mb-2 text-xl font-bold text-purple-800 border-l-4 border-amber-400 pl-3">10. Changes to this policy</h2>
+      <p class="mb-4">
+        We may update this policy from time to time. We will post the new version on this page
+        and update the date above.
+      </p>
+
+      <h2 class="mt-8 mb-2 text-xl font-bold text-purple-800 border-l-4 border-amber-400 pl-3">11. Contact us</h2>
+      <div class="mt-3 rounded-2xl bg-purple-50 p-5 ring-1 ring-purple-100">
+        <p class="font-bold text-purple-900">{{ company }}</p>
+        <p class="mt-1">Email:
+          <a href="mailto:{{ email }}" class="font-semibold text-purple-700 underline hover:text-fuchsia-600">{{ email }}</a>
+        </p>
+        <p>Website:
+          <a href="{{ website }}" class="font-semibold text-purple-700 underline hover:text-fuchsia-600">{{ website }}</a>
+        </p>
+      </div>
+
+    </div>
+  </article>
+</div>
+{% endblock %}

@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from .models import * 
 from django.contrib.auth import authenticate, login, logout
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse
 from .decor import agent_required 
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
@@ -11,8 +11,9 @@ from django.db.models.functions import RowNumber
 from django.db.models.expressions import Window
 from django.core.paginator import Paginator
 import requests
-
-
+import json
+from decimal import Decimal
+from .getway_client import GatewayClient
 import random
 import math
 from django.db.models import Sum, Q
@@ -20,34 +21,136 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
 from .serializers import DriverSerializer, RideSerializer, RideCreateSerializer, EarningSerializer
-#import firebase_admin
-#from firebase_admin import credentials, messaging
-
-
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
-
-
-#cred = credentials.Certificate("luckyshop-69-firebase-adminsdk-fbsvc-a388834f06.json")
-#firebase_admin.initialize_app(cred)
-
-registration_token = "dY35qD_ujNXH4-lVP92r1d:APA91bFCjYUu7Z37GeE_3ML9xqtXXVery4hdXkndZ9wiiivCsiZW27MWkf4eUT8qyeS5bnejrm4Gzl2W6trquzOCgDSLoVhVlZX6porzXlWuYlzDgYUoVlE"
-
-
-
-
-
-
-
-
 import re
 from django.http import Http404
+from django.conf import settings
+from django.urls import reverse
+from django.utils import timezone
+from django.views.decorators.csrf import csrf_exempt
 
 MIN_TRANSFER = 1
 NUMBER_RE = r'01[3-9]\d{8}'
 
 QUICK_AMOUNTS = [10, 50, 100, 500, 1000]
+
+
+
+
+
+
+from rest_framework.generics import ListAPIView
+from rest_framework.permissions import AllowAny
+from .models import Service
+from .serializers import ServiceSerializer
+
+
+
+
+from django.views.generic import TemplateView
+
+
+class PrivacyPolicyView(TemplateView):
+    template_name = "privacy.html"
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx.update({
+            "app_name": "Lucky World",
+            "company": "Lucky Service World", 
+            "email": "support@luckyserviceworld.com",
+            "website": "https://luckyserviceworld.com",
+            "updated": "December 6, 2026",
+        })
+        return ctx
+
+
+class TermsView(TemplateView):
+    template_name = "terms.html"
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx.update({
+            "app_name": "Lucky World",
+            "company": "Lucky Service World",       
+            "email": "support@luckyserviceworld.com",
+            "website": "https://luckyserviceworld.com",
+            "country": "Bangladesh",
+            "updated": "December 6, 2026",
+        })
+        return ctx
+
+
+
+
+
+class ServiceListView(ListAPIView):
+    queryset = Service.objects.filter(is_active=True)
+    serializer_class = ServiceSerializer
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    pagination_class = None
+
+
+
+
+
+
+
+gw = GatewayClient(settings.PAYGATE_URL, settings.PAYGATE_API_KEY, settings.PAYGATE_API_SECRET)
+
+def start_payment(request, order_id):
+    inv = gw.create_payment(
+        order_ref=str(order_id),
+        amount=100,
+        redirect_url=request.build_absolute_uri(reverse("payment_return")),
+        customer_name=request.user.username,
+    )
+    return redirect(inv["payment_url"])
+
+
+def payment_return(request):
+    invoice_id = request.GET.get("invoice_id", "")
+    
+    profile_id = request.GET.get("order_ref", "") 
+    
+    try:
+        created = LuckyFund.objects.get(payment_ref= invoice_id)
+        return redirect('/dashboard')
+
+    except:
+    
+        p = gw.verify_payment(invoice_id) 
+        if p["status"] == "paid":
+            try:
+                profile = Profile.objects.get(id=profile_id)
+                profile.is_verified = True
+                profile.save()
+            
+                prof =  LuckyProfit.objects.get_or_create(number=profile.number)
+                pack = LuckyPackage.objects.all().order_by('-id').first()
+            
+                LuckyFund.objects.create(package=pack, number=profile.number, balance=pack.price, profile = profile, payment_ref=invoice_id)
+                return redirect('/dashboard')
+            except Exception as e:
+                return HttpResponse(e)
+            
+        return HttpResponse("ok")
+
+
+@csrf_exempt
+def paygate_webhook(request):
+    if not gw.verify_webhook(request.body, request.headers.get("X-Gateway-Signature", "")):
+        return HttpResponse(status=400)
+    data = json.loads(request.body)["data"]
+    order = Order.objects.filter(invoice_id=data["invoice_id"]).first()
+    if order and data["status"] == "paid" and Decimal(data["amount"]) == order.total:
+        mark_paid(order, data)
+    return HttpResponse("ok")
+
+
 
 @login_required
 def transfer_search(request):
@@ -798,7 +901,7 @@ def create_lottery(request):
         })
     phone = request.GET.get('phone')
     name = request.GET.get('namex')
-    print("NAMEEEE", name)
+    
 
     if not phone:
         return render(request, 'lottery.html')

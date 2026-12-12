@@ -1,0 +1,132 @@
+{% extends 'landing.html' %}
+
+{% block body %}
+<div class="px-4 py-10 sm:py-16">
+  <article class="mx-auto max-w-3xl rounded-3xl bg-white text-gray-800 shadow-2xl ring-1 ring-black/5 overflow-hidden">
+
+    <header class="bg-gradient-to-r from-indigo-900 via-purple-800 to-fuchsia-700 px-6 py-8 sm:px-10 text-white">
+      <p class="text-sm font-semibold uppercase tracking-widest text-amber-300">🍀 {{ app_name }}</p>
+      <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold">Terms of Service</h1>
+      <p class="mt-2 text-sm text-purple-100">Last updated: {{ updated }}</p>
+    </header>
+
+    <div class="px-6 py-8 sm:px-10 text-[15px] leading-7">
+
+      <p class="mb-4">
+        These Terms of Service ("Terms") govern your use of the {{ app_name }} mobile app
+        (the "App") and the services offered through it, provided by {{ company }} ("we", "us").
+        By installing or using the App you agree to these Terms. If you do not agree, please
+        do not use the App.
+      </p>
+
+      <h2 class="mt-8 mb-2 text-xl font-bold text-purple-800 border-l-4 border-amber-400 pl-3">1. The App and our services</h2>
+      <p class="mb-4">
+        {{ app_name }} brings several services into one app. Some services open pages from our
+        website ({{ website }}) inside the App. Other services may be shown as "Coming soon" and
+        are not yet available. We may add, change, suspend, or remove any service at any time.
+      </p>
+
+      <h2 class="mt-8 mb-2 text-xl font-bold text-purple-800 border-l-4 border-amber-400 pl-3">2. Eligibility</h2>
+      <p class="mb-4">
+        You must be at least 18 years old, or the age of legal capacity in your country, to use
+        services that involve payments, savings, or contracts. By using the App you confirm that
+        you meet this requirement.
+      </p>
+
+      <h2 class="mt-8 mb-2 text-xl font-bold text-purple-800 border-l-4 border-amber-400 pl-3">3. Your account</h2>
+      <p class="mb-4">
+        Some services require an account on our website. You must provide accurate information,
+        keep your password confidential, and tell us immediately if you suspect unauthorized use.
+        You are responsible for activity under your account.
+      </p>
+
+      <h2 class="mt-8 mb-2 text-xl font-bold text-purple-800 border-l-4 border-amber-400 pl-3">4. Acceptable use</h2>
+      <p class="mb-2">You agree not to:</p>
+      <ul class="mb-4 list-disc space-y-1 pl-6 marker:text-purple-600">
+        <li>Use the App for any unlawful, fraudulent, or abusive purpose</li>
+        <li>Provide false information or impersonate another person</li>
+        <li>Interfere with, attack, or attempt to gain unauthorized access to the App, our servers, or other users' accounts</li>
+        <li>Copy, reverse engineer, or resell the App except as allowed by law</li>
+      </ul>
+
+      <h2 class="mt-8 mb-2 text-xl font-bold text-purple-800 border-l-4 border-amber-400 pl-3">5. Payments, fees, and financial services</h2>
+      <p class="mb-4">
+        Some services may involve payments, savings, or other financial features. Any fees,
+        charges, conditions, and eligibility rules for a service are shown on the relevant page of
+        our website, and you agree to them when you use that service. Information in the App is
+        not financial, legal, or investment advice. Please review the details of each service
+        before you use it.
+      </p>
+
+      <h2 class="mt-8 mb-2 text-xl font-bold text-purple-800 border-l-4 border-amber-400 pl-3">6. Third-party services and links</h2>
+      <p class="mb-4">
+        Some services may be provided by or link to third parties. We do not control and are not
+        responsible for third-party content, products, or policies. Your dealings with third
+        parties are between you and them.
+      </p>
+
+      <h2 class="mt-8 mb-2 text-xl font-bold text-purple-800 border-l-4 border-amber-400 pl-3">7. Intellectual property</h2>
+      <p class="mb-4">
+        The App, its design, logo, name, and content belong to {{ company }} or its licensors and
+        are protected by law. We grant you a limited, non-exclusive, non-transferable right to
+        use the App for personal use under these Terms.
+      </p>
+
+      <h2 class="mt-8 mb-2 text-xl font-bold text-purple-800 border-l-4 border-amber-400 pl-3">8. Privacy</h2>
+      <p class="mb-4">
+        Your use of the App is also governed by our
+        <a href="/privacy/" class="font-semibold text-purple-700 underline hover:text-fuchsia-600">Privacy Policy</a>,
+        which explains how we handle information.
+      </p>
+
+      <h2 class="mt-8 mb-2 text-xl font-bold text-purple-800 border-l-4 border-amber-400 pl-3">9. Suspension and termination</h2>
+      <p class="mb-4">
+        We may suspend or end your access to the App or any service, with or without notice, if
+        you break these Terms, if we suspect fraud or misuse, or if required by law. You may stop
+        using the App at any time by uninstalling it, and you may ask us to delete your account
+        as described in the Privacy Policy.
+      </p>
+
+      <h2 class="mt-8 mb-2 text-xl font-bold text-purple-800 border-l-4 border-amber-400 pl-3">10. Disclaimer</h2>
+      <p class="mb-4">
+        The App and services are provided "as is" and "as available". We do not guarantee that
+        the App will always be uninterrupted, error-free, or secure, or that any service will be
+        available at all times. Some services may be unavailable or "Coming soon".
+      </p>
+
+      <h2 class="mt-8 mb-2 text-xl font-bold text-purple-800 border-l-4 border-amber-400 pl-3">11. Limitation of liability</h2>
+      <p class="mb-4">
+        To the fullest extent permitted by law, {{ company }} is not liable for indirect,
+        incidental, or consequential losses arising from your use of the App. Nothing in these
+        Terms limits liability that cannot be limited under applicable law.
+      </p>
+
+      <h2 class="mt-8 mb-2 text-xl font-bold text-purple-800 border-l-4 border-amber-400 pl-3">12. Governing law</h2>
+      <p class="mb-4">
+        These Terms are governed by the laws of {{ country }}. Disputes will be handled by the
+        competent courts of {{ country }}, unless mandatory consumer-protection law in your
+        country says otherwise.
+      </p>
+
+      <h2 class="mt-8 mb-2 text-xl font-bold text-purple-800 border-l-4 border-amber-400 pl-3">13. Changes to these Terms</h2>
+      <p class="mb-4">
+        We may update these Terms from time to time. We will post the new version on this page
+        and update the date above. Continuing to use the App after a change means you accept the
+        updated Terms.
+      </p>
+
+      <h2 class="mt-8 mb-2 text-xl font-bold text-purple-800 border-l-4 border-amber-400 pl-3">14. Contact us</h2>
+      <div class="mt-3 rounded-2xl bg-purple-50 p-5 ring-1 ring-purple-100">
+        <p class="font-bold text-purple-900">{{ company }}</p>
+        <p class="mt-1">Email:
+          <a href="mailto:{{ email }}" class="font-semibold text-purple-700 underline hover:text-fuchsia-600">{{ email }}</a>
+        </p>
+        <p>Website:
+          <a href="{{ website }}" class="font-semibold text-purple-700 underline hover:text-fuchsia-600">{{ website }}</a>
+        </p>
+      </div>
+
+    </div>
+  </article>
+</div>
+{% endblock %}

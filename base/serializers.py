@@ -30,3 +30,12 @@ class EarningSerializer(serializers.ModelSerializer):
     class Meta:
         model  = DriverEarning
         fields = '__all__'
+        
+        
+from .models import Service
+
+
+class ServiceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Service
+        fields = ["id", "name", "emoji", "icon_url", "color", "status", "url"]

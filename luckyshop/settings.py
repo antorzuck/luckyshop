@@ -7,7 +7,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-7(0kwwbe_06famdw41wuews)3w28gvuwsn^dj44tdh)wb)$)5l'
 
 
-
+PAYGATE_URL = "https://pay.luckyserviceworld.com"
+PAYGATE_API_KEY = "mk_cc1dd8263f637936f8efb6e77b4acd67"
+PAYGATE_API_SECRET = "51aca328623bf29e743780e330c51beafb8ffc815618c368038f5f10a1889693"
 
 LOGIN_URL = '/login'
 

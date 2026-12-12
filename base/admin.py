@@ -59,3 +59,14 @@ from .models import BalanceTransfer
 class BalanceTransferAdmin(admin.ModelAdmin):
     list_display = ('sender', 'receiver', 'amount', 'created_at')
     search_fields = ('sender__number', 'receiver__number', 'sender__name', 'receiver__name')
+
+
+
+
+
+
+@admin.register(Service)
+class ServiceAdmin(admin.ModelAdmin):
+    list_display = ["name", "emoji", "status", "order", "is_active", "url"]
+    list_editable = ["status", "order", "is_active"]
+    list_filter = ["status", "is_active"]

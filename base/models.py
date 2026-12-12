@@ -25,6 +25,36 @@ class Token(BaseModel):
     code = models.TextField()
 
 
+
+
+from django.core.exceptions import ValidationError
+
+
+
+class Service(models.Model):
+    STATUS_CHOICES = [("live", "Live"), ("soon", "Coming soon")]
+
+    name = models.CharField(max_length=60)
+    emoji = models.CharField(max_length=8, blank=True)
+    icon_url = models.URLField(blank=True, help_text="ভবিষ্যতে আসল লোগোর জন্য (ঐচ্ছিক)")
+    color = models.CharField(max_length=7, default="#7E57C2", help_text="Hex, যেমন #FFB300")
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="soon")
+    url = models.URLField(blank=True, help_text="live হলে WebView-তে এই লিংক খুলবে")
+    order = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def clean(self):
+        if self.status == "live" and not self.url:
+            raise ValidationError("Live সার্ভিসের জন্য URL দিতে হবে।")
+
+    def __str__(self):
+        return self.name
+
+
+
     
 
 class Driver(models.Model):
@@ -134,14 +164,14 @@ class Profile(models.Model):
 
     def total_gen_income(self):
       
-        referrals = Referral.objects.filter(referrer=self, generation__lte=25)
+        referrals = Referral.objects.filter(referrer=self, generation__lte=10)
         generation_counts = {i: 0 for i in range(1, 11)}
         
         for referral in referrals:
             generation_counts[referral.generation] += 1
         
         multipliers = {
-       1: 0,
+       1: 1,
     2: 1, 3: 1, 4: 1, 5: 1,
     6: 1, 7: 1, 8: 1, 9: 1, 10: 1
             }
@@ -314,6 +344,7 @@ class LuckyFund(BaseModel):
     )
     balance = models.IntegerField(default=00)
     is_rewarded = models.BooleanField(default=False)
+    payment_ref = models.CharField(max_length=200, null=True, blank=True, unique=True)
 
     def __str__(self):
         return f'funding by {str(self.number)} on {str(self.package.name)}'
@@ -434,7 +465,7 @@ def create_referral(sender, instance, created, **kwargs):
         referrer_user = instance.referred_by
 
         reward = {
-   1: 10,
+   1: 11,
     2: 1, 3: 1, 4: 1, 5: 1,
     6: 1, 7: 1, 8: 1, 9: 1, 10: 1
     }
