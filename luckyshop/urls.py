@@ -68,6 +68,7 @@ path("pay/return/", payment_return, name="payment_return"),
 path("paygate/webhook/", paygate_webhook),
 path("privacy/", PrivacyPolicyView.as_view(), name="privacy"),
 path("terms/", TermsView.as_view(), name="terms"),
+path("services/", TemplateView.as_view(template_name="services.html"), name="services"), 
 
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 

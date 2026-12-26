@@ -1,0 +1,135 @@
+{% extends 'landing.html' %}
+
+{% block body %}
+<style>
+  .card { animation: pop .55s ease-out backwards; }
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(26px) scale(.9); }
+    to   { opacity: 1; transform: none; }
+  }
+</style>
+
+<div class="px-4 py-10 sm:py-16">
+  <section class="mx-auto max-w-5xl rounded-3xl bg-white/95 p-6 shadow-2xl ring-1 ring-black/5 sm:p-10">
+
+    <!-- Heading -->
+    <header class="text-center">
+      <p class="text-sm font-semibold uppercase tracking-widest text-purple-600">🍀 Lucky World</p>
+      <h1 class="mt-2 bg-gradient-to-r from-indigo-800 via-purple-700 to-fuchsia-600 bg-clip-text text-3xl font-extrabold text-transparent sm:text-5xl">
+        What service do you want?
+      </h1>
+      <p id="count" class="mt-3 text-sm text-gray-500">&nbsp;</p>
+    </header>
+
+    <!-- Grid -->
+    <div id="grid" class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+      <!-- loading skeleton -->
+      {% for i in "12345678" %}
+      <div class="h-36 animate-pulse rounded-3xl bg-gray-200 sm:h-40"></div>
+      {% endfor %}
+    </div>
+
+    <!-- Error -->
+    <div id="error" class="hidden py-10 text-center">
+      <p class="text-lg font-semibold text-gray-700">Couldn't load the services.</p>
+      <p class="mt-1 text-sm text-gray-500">Please check your connection and try again.</p>
+      <button id="retry" type="button"
+        class="mt-4 rounded-full bg-purple-700 px-6 py-2.5 font-semibold text-white shadow hover:bg-purple-800 active:scale-95">
+        Try again
+      </button>
+    </div>
+  </section>
+</div>
+
+<!-- Toast -->
+<div id="toast"
+  class="pointer-events-none fixed bottom-8 left-1/2 z-50 -translate-x-1/2 translate-y-4 rounded-full bg-gray-900 px-5 py-3 text-sm font-semibold text-white opacity-0 shadow-xl transition duration-300">
+</div>
+
+<script>
+(function () {
+  const API = '/api/services/';
+  const grid = document.getElementById('grid');
+  const errBox = document.getElementById('error');
+  const count = document.getElementById('count');
+  const toast = document.getElementById('toast');
+  let toastTimer;
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.remove('opacity-0', 'translate-y-4');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'translate-y-4'), 2200);
+  }
+
+  function openService(s) {
+    if (s.status !== 'live' || !s.url) {
+      showToast(s.name + ' — Coming soon 🚀');
+      return;
+    }
+    if (s.url.startsWith(location.origin)) {
+      location.href = s.url;
+    } else {
+      window.open(s.url, '_blank', 'noopener');
+    }
+  }
+
+  function card(s, i) {
+    const live = s.status === 'live' && s.url;
+    const color = /^#[0-9a-f]{6}$/i.test(s.color) ? s.color : '#7E57C2';
+
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'card relative flex h-36 flex-col items-center justify-center rounded-3xl p-4 text-white ' +
+      'shadow-lg ring-1 ring-white/30 transition duration-200 hover:-translate-y-1 hover:shadow-2xl ' +
+      'active:scale-95 sm:h-40';
+    el.style.background = 'linear-gradient(135deg, ' + color + ', ' + color + '99)';
+    el.style.animationDelay = (i * 60) + 'ms';
+
+    const badge = document.createElement('span');
+    badge.className = 'absolute right-3 top-3 flex items-center gap-1 rounded-full bg-black/25 px-2 py-0.5 ' +
+      'text-[10px] font-bold uppercase tracking-wide backdrop-blur';
+    if (live) {
+      const dot = document.createElement('span');
+      dot.className = 'h-1.5 w-1.5 rounded-full bg-emerald-300';
+      badge.append(dot, 'Live');
+    } else {
+      badge.textContent = 'Coming soon';
+    }
+
+    const emoji = document.createElement('span');
+    emoji.className = 'text-5xl drop-shadow sm:text-6xl';
+    emoji.textContent = s.emoji || '✨';
+
+    const name = document.createElement('span');
+    name.className = 'mt-3 text-sm font-extrabold sm:text-base';
+    name.textContent = s.name;
+
+    el.append(badge, emoji, name);
+    el.addEventListener('click', () => openService(s));
+    return el;
+  }
+
+  async function load() {
+    errBox.classList.add('hidden');
+    try {
+      const res = await fetch(API, { headers: { 'Accept': 'application/json' } });
+      if (!res.ok) throw new Error(res.status);
+      const items = await res.json();
+      grid.replaceChildren(...items.map(card));
+      const liveCount = items.filter(s => s.status === 'live' && s.url).length;
+      count.textContent = items.length + ' services · ' + liveCount + ' live now';
+    } catch (e) {
+      grid.replaceChildren();
+      errBox.classList.remove('hidden');
+    }
+  }
+
+  document.getElementById('retry').addEventListener('click', () => {
+    grid.innerHTML = '';
+    load();
+  });
+  load();
+})();
+</script>
+{% endblock %}

@@ -431,6 +431,13 @@ class packageSetting(BaseModel):
 
 
 
+class Recycle(BaseModel):
+    profile = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name='recycle_profile')
+    counter = models.IntegerField(default=5)
+
+    def __str__(self):
+        return self.profile.name
+
 
 
 """
@@ -505,15 +512,24 @@ def create_referral(sender, instance, created, **kwargs):
 
 
 def recycle_shit(x):
-    print("IM Running Recycle")
-    pack = LuckyPackage.objects.all()[0]
-    print("XXXXXXXXXX")
-    v = LuckyFund.objects.create(
+
+    r, created = Recycle.objects.get_or_create(profile=x.profile)
+
+    if r.counter >= 1:
+        pack = LuckyPackage.objects.first()
+
+        if not pack:
+            return
+
+        LuckyFund.objects.create(
             package=pack,
             number=x.number,
-            profile = x.profile,
-            balance=pack.price)
+            profile=x.profile,
+            balance=pack.price
+        )
 
+        r.counter -= 1
+        r.save(update_fields=['counter'])
 
 
 @receiver(post_save, sender=LuckyFund)

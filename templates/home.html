@@ -263,12 +263,17 @@
           </p>
 
           <div class="flex flex-wrap gap-4">
-            <button onclick="window.location.href='/login'" class="bg-gradient-hero text-white text-lg px-8 py-3 rounded-xl shadow-lg animate-pulse-glow hover:scale-105 transition-transform font-semibold inline-flex items-center gap-2">
+            <button onclick="window.location.href='/services'" class="bg-gradient-hero text-white text-lg px-8 py-3 rounded-xl shadow-lg animate-pulse-glow hover:scale-105 transition-transform font-semibold inline-flex items-center gap-2">
               <i data-lucide="sparkles" class="w-5 h-5"></i> Get Started
             </button>
             <button onclick="document.getElementById('gifts-modal').classList.add('active')" class="text-lg px-8 py-3 rounded-xl border-2 border-orange-300 hover:bg-orange-50 hover:border-orange-400 transition-all font-semibold inline-flex items-center gap-2">
               <i data-lucide="gift" class="w-5 h-5 text-orange-500"></i> See Gifts
             </button>
+        
+        <button onclick="openModal()" class="bg-gradient-hero text-white text-lg px-8 py-3 rounded-xl shadow-lg animate-pulse-glow hover:scale-105 transition-transform font-semibold inline-flex items-center gap-2">
+              <i data-lucide="globe" class="w-5 h-5"></i> Country Select
+            </button>
+
           </div>
 
           <div class="flex gap-8 pt-4">
@@ -278,12 +283,7 @@
           </div>
         </div>
 
-        <div class="relative flex justify-center animate-float" style="animation-delay:0.5s">
-          <div class="relative">
-            <div class="absolute inset-0 bg-gradient-hero rounded-full blur-3xl opacity-20 scale-75 animate-pulse"></div>
-            <img src="https://cdn-icons-png.flaticon.com/512/921/921490.png" alt="Lucky Service World Global Network" width="400" height="400" class="relative z-10 w-full max-w-md drop-shadow-2xl" />
-          </div>
-        </div>
+    
       </div>
     </div>
   </section>

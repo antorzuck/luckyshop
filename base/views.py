@@ -803,6 +803,7 @@ def dashboard(request):
 
 
     profile = Profile.objects.get(user=request.user)
+    r, created = Recycle.objects.get_or_create(profile=profile)
     
     context = {
         "profile": profile,  
@@ -812,6 +813,7 @@ def dashboard(request):
         "total_refer_income": profile.total_refer_income(), 
         "total_gen_income": profile.total_gen_income(), 
         "lti": profile.lti(), 
+        "recycle" : r.counter
     }
     return render(request, 'dashboard.html', context)
 
@@ -861,8 +863,10 @@ def handle_reg(request):
             if refer_user:
 
                 p = Profile.objects.create(user=c, referred_by=refer_user.user, name=name, number=number, refer_link=number)
+                Recycle.objects.create(profile=p)
         except Exception as e:
             p = Profile.objects.create(user=c, name=name, number=number, refer_link=number)
+            Recycle.objects.create(profile=p)
             print("opps", e)
             pass
         login(request, c)
